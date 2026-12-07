@@ -1,0 +1,8 @@
+tokenizer_name: gpt2
+block_size: 512
+num_workers: 4
+data_dir: data
+dataset_name: wikitext/wikitext-103-v1
+shuffle: true
+debug_train_size: null
+debug_val_size: null   # subsample val set for fast exploration runs

@@ -1,0 +1,7 @@
+torch
+transformers
+datasets
+hydra-core
+omegaconf
+tqdm
+wandb

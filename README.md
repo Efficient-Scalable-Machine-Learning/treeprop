@@ -6,7 +6,10 @@ Official implementation of **Breaking Chains with Trees: Model-Parallel Deep Lea
 
 TreeProp is a tree-structured approach to training deep neural networks with logarithmic critical-path depth, assuming sufficient parallel resources. It also allows multiple inference paths within a single trained network.
 
-This repository contains TreeProp and backpropagation (BP) implementations for sigmoid networks and Vision Transformers.
+This repository contains TreeProp and backpropagation (BP) implementations for sigmoid networks, Vision Transformers,
+recurrent neural networks and GPT-2-style language models.
+
+The vision and MNIST experiments are available on the `main` branch, while the language modeling experiments are available on the `wikitext-103` branch.
 
 ## Setup
 
@@ -16,7 +19,8 @@ pip install -r requirements.txt
 
 ## Reproducing the results
 
-To reproduce the classification experiments in the paper, try the configurations below. We use three seeds (1, 2 and 3) and report the mean and standard deviation.
+To reproduce the experiments in the paper, use the configurations below. We use three seeds (1, 2 and 3) for the classification experiments and three seeds (0, 1 and 2) for the language modeling experiments.
+We report the mean and standard deviation.
 
 ### Vision Transformers
 
@@ -132,7 +136,7 @@ for seed in 1 2 3; do
                 --depth "$depth" --cell "$cell" \
                 --hidden_size 2048 --epochs 200 \
                 --batch_size 128 --lr 0.001 \
-                --bf16 --hbll_only --seed "$seed"
+                --bf16 --treeprop_only --seed "$seed"
         done
     done
 done
@@ -177,22 +181,135 @@ and maximum observed test accuracy (`TESTMAX`).
 For the main-text results, use the validation-selected test accuracy
 of the sequentially deployed model.
 
+### Language modeling: WikiText-103
+
+For the language modeling experiments reported in the paper,
+switch to the `wikitext-103` branch:
+
+```bash
+git checkout wikitext-103
+pip install -r requirements.txt
+```
+
+The WikiText-103 dataset and GPT-2 tokenizer are automatically
+downloaded and cached during the first run.
+
+The experiments use four GPUs with distributed data parallel training, AdamW, BF16 mixed precision and a weight decay of 0.01. Repeat each configuration with `seed=0`, `seed=1` and `seed=2`.
+
+#### TreeProp
+
+**GPT-2 Small (12 Transformer blocks)**
+
+```bash
+torchrun --nproc_per_node=4 treeprop_gpt2_training.py \
+    model.num_layers=12 model.n_hidden=768 model.n_heads=12 \
+    model.layers_per_block=1 \
+    model.use_noise=true model.noise_std=0.005 \
+    model.noise_schedule=depthwise \
+    data.block_size=1024 \
+    training.epochs=30 training.batch_size=8 \
+    training.lr=0.0004 training.weight_decay=0.01 \
+    training.scheduler_type=linear training.warmup_ratio=0.00174 \
+    training.mixed_precision=bf16 seed=1
+```
+
+**GPT-2 Medium (24 Transformer blocks)**
+
+```bash
+torchrun --nproc_per_node=4 treeprop_gpt2_training.py \
+    model.num_layers=24 model.n_hidden=1024 model.n_heads=16 \
+    model.layers_per_block=1 \
+    model.use_noise=true model.noise_std=0.005 \
+    model.noise_schedule=depthwise \
+    data.block_size=1024 \
+    training.epochs=40 training.batch_size=8 \
+    training.lr=0.0004 training.weight_decay=0.01 \
+    training.scheduler_type=linear training.warmup_ratio=0.00174 \
+    training.mixed_precision=bf16 seed=1
+```
+
+**GPT-2 Large (36 Transformer blocks)**
+
+```bash
+torchrun --nproc_per_node=4 treeprop_gpt2_training.py \
+    model.num_layers=36 model.n_hidden=1280 model.n_heads=20 \
+    model.layers_per_block=1 \
+    model.use_noise=true model.noise_std=0.005 \
+    model.noise_schedule=depthwise \
+    data.block_size=1024 \
+    training.epochs=20 training.batch_size=6 \
+    training.lr=0.0003 training.weight_decay=0.01 \
+    training.scheduler_type=constant_with_warmup \
+    training.warmup_ratio=0.01 \
+    training.mixed_precision=bf16 seed=1
+```
+
+#### Backpropagation baselines
+
+```bash
+torchrun --nproc_per_node=4 bp_gpt2_training.py \
+    model.num_layers=12 model.n_hidden=768 model.n_heads=12 \
+    data.block_size=1024 \
+    training.epochs=30 training.batch_size=8 \
+    training.lr=0.0004 training.weight_decay=0.01 \
+    training.scheduler_type=linear training.warmup_ratio=0.00174 \
+    training.mixed_precision=bf16 seed=1
+
+torchrun --nproc_per_node=4 bp_gpt2_training.py \
+    model.num_layers=24 model.n_hidden=1024 model.n_heads=16 \
+    data.block_size=1024 \
+    training.epochs=40 training.batch_size=8 \
+    training.lr=0.0004 training.weight_decay=0.01 \
+    training.scheduler_type=linear training.warmup_ratio=0.00174 \
+    training.mixed_precision=bf16 seed=1
+
+torchrun --nproc_per_node=4 bp_gpt2_training.py \
+    model.num_layers=36 model.n_hidden=1280 model.n_heads=20 \
+    data.block_size=1024 \
+    training.epochs=20 training.batch_size=6 \
+    training.lr=0.0003 training.weight_decay=0.01 \
+    training.scheduler_type=constant_with_warmup \
+    training.warmup_ratio=0.01 \
+    training.mixed_precision=bf16 seed=1
+```
+
+The batch sizes specified above are per GPU. The scripts select
+the best checkpoint using validation perplexity and report the
+corresponding test perplexity. TreeProp additionally reports
+the perplexity of the available inference paths.
+
+To enable grouped parallel execution for TreeProp, append
+`model.parallel=true`.
+
+To enable optimized attention, set the environment variable:
+
+```bash
+export TREEPROP_FAST_ATTN=1
+```
+
 ## Optional experiment logging
 
 To enable Weights & Biases logging for the ViT and sigmoid
 feedforward MNIST experiments, append:
 
 ```bash
---wandb --wandb_project treeprop
+--wandb
+```
+
+For the language modeling experiments, append:
+
+```bash
+logging.wandb.use_wandb=true
 ```
 
 ## Acknowledgements
 
-Our Vision Transformer backbone is based on the
-[Contrastive Forward-Forward (CFF+M)](https://github.com/HosseinAghagol/ContrastiveFF)
-implementation by Aghagolzadeh and Ezoji (2025).
+Our Vision Transformer backbone is based on the [Contrastive Forward-Forward (CFF+M)](https://github.com/HosseinAghagol/ContrastiveFF) implementation by Aghagolzadeh and Ezoji (2025).
 
 For the CFF+M baseline, please refer to their original repository.
+
+
+Our GPT-2 implementation is inspired by Andrej Karpathy's [nanoGPT](https://github.com/karpathy/nanoGPT).
 
 ## Citation
 

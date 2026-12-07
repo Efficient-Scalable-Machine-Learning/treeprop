@@ -1,0 +1,8 @@
+
+eval_every: 1000
+save_every: 1
+wandb:
+  use_wandb: false
+  project: null
+  entity: null
+  log_every: 200

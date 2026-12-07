@@ -1,0 +1,8 @@
+defaults:
+  - _self_
+  - model: gpt2_treeprop
+  - data: wikitext_103
+  - training: base_train
+  - logging: logging
+# global options
+seed: 0

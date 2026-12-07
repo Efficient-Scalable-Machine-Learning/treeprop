@@ -1,0 +1,28 @@
+# Model configs
+n_heads: 12
+dropout: 0.1
+n_hidden: 768
+
+layers_per_block: 1
+num_layers: 12
+num_transformer_layers: null
+blocks_per_layer: null
+depth: 4
+
+use_mlp: true
+weight_tying: true
+share_lm_head: true
+
+# TreeProp configs
+use_noise: false
+noise_std: 0.05
+noise_schedule: constant
+
+use_right_norm: true
+scale_u_right: 1.0
+
+delta: 0.05
+
+use_variance_loss_scaling: false
+kl_loss_scale: 1.0
+parallel: false

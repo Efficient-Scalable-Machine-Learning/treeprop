@@ -1,0 +1,45 @@
+epochs: 3
+lr: 1e-4
+batch_size: 2
+weight_decay: 0.01
+warmup_steps: 200
+warmup_ratio: 0.00174
+clip_grad_norm: 1.0
+mixed_precision: null
+max_steps: null
+
+# Loss ablations
+train_depth0_ce_only: false
+train_depth0_kl_only: false
+discard_all_kl_loss: false
+
+# Model selection
+early_stopping_patience: 5
+save_best: true
+best_model_metric: "val_loss"
+load_best_model: true
+
+# Checkpointing
+checkpoint_dir: "checkpoints"
+pretrained_path: null
+auto_resume: false
+
+# Optimization
+gradient_accumulation_steps: 1
+use_scheduler: true
+scheduler_type: linear
+
+scheduler_kwargs:
+  num_cycles: 1
+  last_epoch: -1
+
+interior_lr_mult: 1.0
+fused_adamw: false
+compile_blocks: false
+test_eval_every: 1
+
+# Distributed training
+ddp_static_graph: false
+ddp_bf16_compress: false
+ddp_all_used: false
+lean_sync: false

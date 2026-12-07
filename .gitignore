@@ -2,12 +2,14 @@ __pycache__/
 *.pyc
 env/
 wandb/
-data/
+/data/
 tiny-imagenet-200/
 tiny-imagenet-200.zip
 checkpoint/
 checkpoints/
 save/
+outputs/
+multirun/
 *.pt
 *.pth
 logs/
