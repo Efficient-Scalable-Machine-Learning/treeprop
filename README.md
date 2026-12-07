@@ -34,7 +34,7 @@ for seed in 1 2 3; do
         --epochs 500 --batch_size 512 --num_transformer_layers 7 \
         --E 240 --H 6 --lr 0.0005 --weight_decay 0.05 --dropout 0.1 \
         --randaug --use_noise --noise_std 0.005 --noise_schedule depthwise \
-        --scale_u_left 1.0 --scale_u_right 0.0 --topk 1 --seed "$seed"
+        --scale_u_left 1.0 --scale_u_right 0.75 --topk 1 --seed "$seed"
 done
 ```
 
@@ -85,7 +85,7 @@ done
 
 The scripts select the best checkpoint using validation accuracy and report its test accuracy. TreeProp additionally reports the accuracy of the available inference paths. To train shorter BP baselines, change `--num_transformer_layers` to the desired depth.
 
-## Ablations
+### Ablations
 
 To try loss ablations:
 
