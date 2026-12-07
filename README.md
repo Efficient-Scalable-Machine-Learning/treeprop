@@ -309,7 +309,7 @@ Our Vision Transformer backbone is based on the [Contrastive Forward-Forward (CF
 For the CFF+M baseline, please refer to their original repository.
 
 
-Our GPT-2 implementation is inspired by Andrej Karpathy's [nanoGPT](https://github.com/karpathy/nanoGPT).
+Our GPT-2 implementation is inspired by Andrej Karpathy's [minGPT](https://github.com/karpathy/minGPT).
 
 ## Citation
 
