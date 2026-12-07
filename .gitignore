@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+env/
+wandb/
+data/
+tiny-imagenet-200/
+tiny-imagenet-200.zip
+checkpoint/
+checkpoints/
+save/
+*.pt
+*.pth
+logs/
+*.log
+slurm-*.out
