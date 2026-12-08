@@ -311,6 +311,10 @@ For the CFF+M baseline, please refer to their original repository.
 
 Our GPT-2 implementation is inspired by Andrej Karpathy's [minGPT](https://github.com/karpathy/minGPT).
 
+## Future Development
+
+The current release focuses on the algorithmic implementation of TreeProp. Stay tuned for a more optimized implementation that further exploits the parallelization potential of TreeProp!
+
 ## Citation
 
 If you use TreeProp in your research, please cite:
@@ -326,3 +330,8 @@ If you use TreeProp in your research, please cite:
     url={https://arxiv.org/abs/2606.21497}
 }
 ```
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 (GPLv3).
+See the [LICENSE](LICENSE) file for details.
